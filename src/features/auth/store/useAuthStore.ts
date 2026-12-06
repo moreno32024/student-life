@@ -47,7 +47,7 @@ function mapSupabaseAuthError(message: string): string {
     return 'Tu correo aún no ha sido confirmado en Supabase.';
   }
   if (lower.includes('user already registered') || lower.includes('already been registered')) {
-    return 'Este correo ya está registrado. Intenta iniciar sesión.';
+    return 'Este correo ya está en uso. Digita otro o inicia sesión.';
   }
   if (lower.includes('password should be at least')) {
     return 'La contraseña debe tener al menos 6 caracteres.';
@@ -190,6 +190,20 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (error) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
         return { ok: false, error: mapSupabaseAuthError(error.message) };
+      }
+
+      // When email confirmation is enabled, Supabase returns a user with an empty
+      // identities array instead of an error when the email is already registered.
+      if (
+        data.user &&
+        Array.isArray(data.user.identities) &&
+        data.user.identities.length === 0
+      ) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
+        return {
+          ok: false,
+          error: 'Este correo ya está en uso. Digita otro o inicia sesión.',
+        };
       }
 
       if (!data.session) {
