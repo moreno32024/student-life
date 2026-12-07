@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { initNotificationsHandler } from '@/features/academic/services/notifications.service';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { useThemeStore } from '@/shared/theme/useThemeStore';
 
@@ -20,6 +21,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     hydrateTheme();
+    initNotificationsHandler();
   }, [hydrateTheme]);
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export default function RootLayout() {
     if (!session && !inAuthGroup) {
       router.replace('/(auth)/welcome');
     } else if (session && !inAppGroup) {
-      router.replace('/(app)/profile');
+      router.replace('/(app)/(tabs)');
     }
   }, [isInitialized, session, segments, router]);
 

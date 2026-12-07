@@ -14,6 +14,10 @@ export interface ThemePalette {
   accentSoft: string;
   success: string;
   successSoft: string;
+  warning: string;
+  warningSoft: string;
+  info: string;
+  infoSoft: string;
   error: string;
   errorSoft: string;
   shadowColor: string;
@@ -33,6 +37,10 @@ export const LIGHT_THEME: ThemePalette = {
   accentSoft: '#EFF6FF',
   success: '#10B981',
   successSoft: '#ECFDF5',
+  warning: '#F59E0B',
+  warningSoft: '#FFFBEB',
+  info: '#0EA5E9',
+  infoSoft: '#F0F9FF',
   error: '#EF4444',
   errorSoft: '#FEF2F2',
   shadowColor: '#0F172A',
@@ -52,6 +60,10 @@ export const DARK_THEME: ThemePalette = {
   accentSoft: '#172554',
   success: '#10B981',
   successSoft: '#064E3B',
+  warning: '#FBBF24',
+  warningSoft: '#451A03',
+  info: '#38BDF8',
+  infoSoft: '#082F49',
   error: '#EF4444',
   errorSoft: '#7F1D1D',
   shadowColor: '#020617',

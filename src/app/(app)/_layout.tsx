@@ -13,7 +13,14 @@ export default function AppLayout() {
         animation: 'fade',
       }}
     >
-      <Stack.Screen name="profile" />
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen
+        name="activity-form"
+        options={{
+          presentation: 'modal',
+          animation: 'slide_from_bottom',
+        }}
+      />
     </Stack>
   );
 }

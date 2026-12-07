@@ -395,7 +395,7 @@ export default function ProfileHubScreen() {
           <View style={styles.scopeHeader}>
             <ShieldCheck size={18} color={colors.success} />
             <Text style={[styles.scopeTitle, { color: colors.text }]}>
-              Sesión protegida · Sprint 1
+              Sesión protegida · Student Life
             </Text>
           </View>
           <Text style={[styles.scopeCopy, { color: colors.textSecondary }]}>
