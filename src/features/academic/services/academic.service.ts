@@ -13,7 +13,7 @@ function mapAcademicSupabaseError(error: unknown, fallback: string): Error {
   const code = err?.code ?? '';
   const msg = (err?.message ?? '').toLowerCase();
 
-  if (code === '42P01' || code === 'PGRST205' || msg.includes('academic_events')) {
+  if (code === '42P01' || code === 'PGRST205') {
     return new Error(
       'Falta crear la tabla academic_events en Supabase. Ejecuta la migración del Sprint 2 en el SQL Editor.'
     );

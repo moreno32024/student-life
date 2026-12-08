@@ -5,6 +5,7 @@ import {
   CheckSquare,
   House,
   User,
+  Wallet,
 } from 'lucide-react-native';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -78,6 +79,15 @@ export default function TabsLayout() {
           title: 'Calendario',
           tabBarIcon: ({ color, size }) => (
             <CalendarDays size={size - 1} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="finance"
+        options={{
+          title: 'Finanzas',
+          tabBarIcon: ({ color, size }) => (
+            <Wallet size={size - 1} color={color} />
           ),
         }}
       />

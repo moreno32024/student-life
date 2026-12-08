@@ -18,6 +18,12 @@ Aplicación móvil multiplataforma (**iOS y Android** con **Expo Go**) construid
 - **HU-07 · Recibir recordatorios:** Notificaciones locales programadas con `expo-notifications` (`A la hora exacta`, `15 minutos antes`, `1 hora antes`, `1 día antes`), canal de alta prioridad en Android y reprogramación/cancelación automática al editar, completar o eliminar.
 - **HU-08 · Marcar tareas como completadas:** Checkbox animado con `react-native-reanimated` y `expo-haptics`, actualización optimista + persistencia en Supabase (`is_completed`), distinción visual y barra de progreso en Inicio.
 
+### Sprint 3 — Control Financiero (`HU-09` a `HU-12`)
+- **HU-09 · Registrar ingresos:** Registro de ingresos con valor (`> 0`), fecha, descripción y categoría; actualización inmediata del dinero disponible.
+- **HU-10 · Registrar gastos:** Registro de gastos con valor (`> 0`), fecha, descripción y categoría; descuento inmediato del dinero disponible.
+- **HU-11 · Clasificar movimientos:** Categorías diferenciadas para ingresos y gastos con ícono/color y filtrado por tipo, buscador y categoría.
+- **HU-12 · Establecer presupuesto:** Definición de monto límite y periodo (`Semanal`, `Quincenal`, `Mensual`) con barra de progreso y alertas visuales cuando el gasto se acerca (`>= 80%`) o supera (`>= 100%`) el límite.
+
 ---
 
 ## Estructura del Proyecto
@@ -52,6 +58,8 @@ Ejecuta las migraciones en el **SQL Editor** de tu proyecto Supabase en orden:
 1. `supabase/migrations/20261206000000_create_profiles_sprint1.sql`
 2. `supabase/migrations/20261206010000_unique_profile_email.sql`
 3. `supabase/migrations/20261207000000_create_academic_events_sprint2.sql`
+4. `supabase/migrations/20261207010000_grant_authenticated_tables.sql`
+5. `supabase/migrations/20261208000000_create_finance_sprint3.sql`
 
 ### Tabla `public.academic_events`
 - Columnas: `id`, `user_id`, `title`, `description`, `subject`, `event_type` (`tarea | clase | examen`), `priority` (`alta | media | baja`), `due_date`, `is_completed`, `reminder_enabled`, `reminder_offset_minutes`, `notification_id`, `created_at`, `updated_at`.

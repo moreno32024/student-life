@@ -2,6 +2,7 @@ import { Session, User } from '@supabase/supabase-js';
 import * as Haptics from 'expo-haptics';
 import { create } from 'zustand';
 import { useAcademicStore } from '@/features/academic/store/useAcademicStore';
+import { useFinanceStore } from '@/features/finance/store/useFinanceStore';
 import {
   ensureStudentProfile,
   fetchStudentProfile,
@@ -257,6 +258,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await supabase.auth.signOut();
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
       useAcademicStore.getState().reset();
+      useFinanceStore.getState().reset();
       set({ session: null, user: null, profile: null });
     } finally {
       set({ isBusy: false });
