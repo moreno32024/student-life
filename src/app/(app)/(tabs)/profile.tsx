@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import {
   BookOpen,
+  Camera,
   Check,
   Edit3,
   GraduationCap,
@@ -28,6 +29,8 @@ import {
   validateFullName,
   validateProgram,
 } from '@/features/auth/utils/validation';
+import { AvatarDisplay } from '@/features/profile/components/AvatarDisplay';
+import { ProfilePhotoEditorModal } from '@/features/profile/components/ProfilePhotoEditorModal';
 import { AVATAR_OPTIONS } from '@/features/profile/types';
 import { FeedbackBanner } from '@/shared/components/FeedbackBanner';
 import { FormField } from '@/shared/components/FormField';
@@ -48,10 +51,13 @@ export default function ProfileHubScreen() {
   const signOut = useAuthStore((s) => s.signOut);
 
   const [isEditing, setIsEditing] = useState(false);
+  const [isPhotoEditorOpen, setIsPhotoEditorOpen] = useState(false);
   const [fullName, setFullName] = useState('');
   const [program, setProgram] = useState('');
   const [semester, setSemester] = useState(1);
   const [avatarId, setAvatarId] = useState('avatar_1');
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarFrame, setAvatarFrame] = useState<string>('#2563EB');
   const [fieldErrors, setFieldErrors] = useState<{
     fullName?: string;
     program?: string;
@@ -67,12 +73,16 @@ export default function ProfileHubScreen() {
       setProgram(profile.program);
       setSemester(profile.semester);
       setAvatarId(profile.avatar_id || 'avatar_1');
+      setAvatarUrl(profile.avatar_url ?? null);
+      setAvatarFrame(profile.avatar_frame || '#2563EB');
     } else if (user) {
       const meta = user.user_metadata ?? {};
       setFullName(typeof meta.full_name === 'string' ? meta.full_name : 'Estudiante');
       setProgram(typeof meta.program === 'string' ? meta.program : 'Sin definir');
       setSemester(Number(meta.semester) || 1);
       setAvatarId(typeof meta.avatar_id === 'string' ? meta.avatar_id : 'avatar_1');
+      setAvatarUrl(null);
+      setAvatarFrame('#2563EB');
     }
   }, [profile, user]);
 
@@ -98,6 +108,8 @@ export default function ProfileHubScreen() {
       program,
       semester,
       avatar_id: avatarId,
+      avatar_url: avatarUrl,
+      avatar_frame: avatarFrame,
     });
 
     if (!result.ok) {
@@ -199,17 +211,33 @@ export default function ProfileHubScreen() {
           ]}
         >
           <View style={styles.identityRow}>
-            <View
-              style={[
-                styles.avatarCircle,
-                {
-                  backgroundColor: colors.accentSoft,
-                  borderColor: activeAvatar.tint,
-                },
-              ]}
+            <Pressable
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {});
+                setIsPhotoEditorOpen(true);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Personalizar foto de perfil"
+              style={styles.avatarTouchable}
             >
-              <Text style={styles.avatarEmoji}>{activeAvatar.emoji}</Text>
-            </View>
+              <AvatarDisplay
+                avatarId={avatarId}
+                avatarUrl={avatarUrl}
+                frameColor={avatarFrame}
+                size={76}
+              />
+              <View
+                style={[
+                  styles.cameraBadge,
+                  {
+                    backgroundColor: colors.primary,
+                    borderColor: colors.surface,
+                  },
+                ]}
+              >
+                <Camera size={12} color="#FFFFFF" />
+              </View>
+            </Pressable>
             <View style={styles.identityMeta}>
               <Text
                 style={[styles.studentName, { color: colors.text }]}
@@ -259,15 +287,30 @@ export default function ProfileHubScreen() {
           </View>
 
           {!isEditing && (
-            <PrimaryButton
-              title="Editar perfil"
-              variant="secondary"
-              icon={<Edit3 size={17} color={colors.text} />}
-              onPress={() => {
-                setBanner(null);
-                setIsEditing(true);
-              }}
-            />
+            <View style={styles.profileBtnsRow}>
+              <View style={styles.profileBtnHalf}>
+                <PrimaryButton
+                  title="Foto"
+                  variant="secondary"
+                  icon={<Camera size={16} color={colors.primary} />}
+                  onPress={() => {
+                    setBanner(null);
+                    setIsPhotoEditorOpen(true);
+                  }}
+                />
+              </View>
+              <View style={styles.profileBtnHalf}>
+                <PrimaryButton
+                  title="Editar datos"
+                  variant="secondary"
+                  icon={<Edit3 size={16} color={colors.text} />}
+                  onPress={() => {
+                    setBanner(null);
+                    setIsEditing(true);
+                  }}
+                />
+              </View>
+            </View>
           )}
         </Animated.View>
 
@@ -413,6 +456,36 @@ export default function ProfileHubScreen() {
           />
         </View>
       </ScrollView>
+
+      {user?.id ? (
+        <ProfilePhotoEditorModal
+          visible={isPhotoEditorOpen}
+          userId={user.id}
+          currentAvatarId={avatarId}
+          currentAvatarUrl={avatarUrl}
+          currentFrameColor={avatarFrame}
+          onClose={() => setIsPhotoEditorOpen(false)}
+          onApply={async ({ avatar_url, avatar_frame }) => {
+            const res = await saveProfile({
+              full_name: fullName || profile?.full_name || 'Estudiante',
+              program: program || profile?.program || 'Sin definir',
+              semester: semester || profile?.semester || 1,
+              avatar_id: avatarId,
+              avatar_url,
+              avatar_frame,
+            });
+            if (res.ok) {
+              setAvatarUrl(avatar_url);
+              setAvatarFrame(avatar_frame);
+              setBanner({
+                type: 'success',
+                message: 'Foto de perfil actualizada correctamente.',
+              });
+            }
+            return res;
+          }}
+        />
+      ) : null}
     </KeyboardAvoidingView>
   );
 }
@@ -470,16 +543,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACING.lg,
   },
-  avatarCircle: {
-    width: 72,
-    height: 72,
+  avatarTouchable: {
+    position: 'relative',
+  },
+  cameraBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 26,
+    height: 26,
     borderRadius: RADIUS.full,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarEmoji: {
-    fontSize: 32,
+  profileBtnsRow: {
+    flexDirection: 'row',
+    gap: SPACING.sm,
+  },
+  profileBtnHalf: {
+    flex: 1,
   },
   identityMeta: {
     flex: 1,

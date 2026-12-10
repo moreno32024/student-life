@@ -29,7 +29,7 @@ import { useAuthStore } from '@/features/auth/store/useAuthStore';
 import { useFinance } from '@/features/finance/hooks/useFinance';
 import { useFinanceReports } from '@/features/finance/hooks/useFinanceReports';
 import { formatCOP } from '@/features/finance/utils/currency-format';
-import { AVATAR_OPTIONS } from '@/features/profile/types';
+import { AvatarDisplay } from '@/features/profile/components/AvatarDisplay';
 import { FeedbackBanner } from '@/shared/components/FeedbackBanner';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { RADIUS, SPACING } from '@/shared/theme/colors';
@@ -72,8 +72,6 @@ export default function HomeScreen() {
   const semester =
     profile?.semester ?? (Number(user?.user_metadata?.semester) || 1);
   const avatarId = profile?.avatar_id ?? 'avatar_1';
-  const avatar =
-    AVATAR_OPTIONS.find((item) => item.id === avatarId) ?? AVATAR_OPTIONS[0];
 
   const handleOpenCreate = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -121,14 +119,12 @@ export default function HomeScreen() {
             accessibilityRole="button"
             accessibilityLabel="Ir a mi perfil"
           >
-            <View
-              style={[
-                styles.avatarBadge,
-                { backgroundColor: colors.accentSoft, borderColor: avatar.tint },
-              ]}
-            >
-              <Text style={styles.avatarEmoji}>{avatar.emoji}</Text>
-            </View>
+            <AvatarDisplay
+              avatarId={avatarId}
+              avatarUrl={profile?.avatar_url}
+              frameColor={profile?.avatar_frame}
+              size={48}
+            />
             <View style={styles.greetingText}>
               <Text style={[styles.eyebrow, { color: colors.primary }]}>
                 STUDENT LIFE · SEM. {semester}

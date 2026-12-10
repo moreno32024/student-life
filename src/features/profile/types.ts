@@ -5,6 +5,8 @@ export interface StudentProfile {
   program: string;
   semester: number;
   avatar_id: string;
+  avatar_url?: string | null;
+  avatar_frame?: string | null;
   updated_at: string;
 }
 
@@ -22,6 +24,15 @@ export const AVATAR_OPTIONS: AvatarOption[] = [
   { id: 'avatar_4', label: 'Diseño', emoji: '🎨', tint: '#3B82F6' },
   { id: 'avatar_5', label: 'Finanzas', emoji: '📊', tint: '#10B981' },
   { id: 'avatar_6', label: 'Campus', emoji: '📚', tint: '#6366F1' },
+];
+
+export const AVATAR_FRAME_OPTIONS: Array<{ id: string; color: string; label: string }> = [
+  { id: 'blue', color: '#2563EB', label: 'Azul' },
+  { id: 'sky', color: '#0EA5E9', label: 'Celeste' },
+  { id: 'emerald', color: '#10B981', label: 'Esmeralda' },
+  { id: 'indigo', color: '#6366F1', label: 'Índigo' },
+  { id: 'amber', color: '#F59E0B', label: 'Ámbar' },
+  { id: 'rose', color: '#EC4899', label: 'Rosa' },
 ];
 
 export const UNIPAMPLONA_PROGRAMS: string[] = [

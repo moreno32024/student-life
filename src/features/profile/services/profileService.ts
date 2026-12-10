@@ -7,12 +7,19 @@ export interface UpdateProfileInput {
   program: string;
   semester: number;
   avatar_id: string;
+  avatar_url?: string | null;
+  avatar_frame?: string | null;
 }
 
-export async function fetchStudentProfile(userId: string): Promise<StudentProfile | null> {
+const PROFILE_COLUMNS =
+  'id, full_name, email, program, semester, avatar_id, avatar_url, avatar_frame, updated_at';
+
+export async function fetchStudentProfile(
+  userId: string
+): Promise<StudentProfile | null> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, full_name, email, program, semester, avatar_id, updated_at')
+    .select(PROFILE_COLUMNS)
     .eq('id', userId)
     .maybeSingle();
 
@@ -23,7 +30,9 @@ export async function fetchStudentProfile(userId: string): Promise<StudentProfil
   return data as StudentProfile | null;
 }
 
-export async function ensureStudentProfile(user: User): Promise<StudentProfile | null> {
+export async function ensureStudentProfile(
+  user: User
+): Promise<StudentProfile | null> {
   const existing = await fetchStudentProfile(user.id);
   if (existing) {
     return existing;
@@ -38,17 +47,27 @@ export async function ensureStudentProfile(user: User): Promise<StudentProfile |
 
   const fallbackProfile = {
     id: user.id,
-    full_name: typeof meta.full_name === 'string' && meta.full_name.trim() ? meta.full_name.trim() : 'Estudiante',
+    full_name:
+      typeof meta.full_name === 'string' && meta.full_name.trim()
+        ? meta.full_name.trim()
+        : 'Estudiante',
     email: user.email ?? '',
-    program: typeof meta.program === 'string' && meta.program.trim() ? meta.program.trim() : 'Sin definir',
+    program:
+      typeof meta.program === 'string' && meta.program.trim()
+        ? meta.program.trim()
+        : 'Sin definir',
     semester,
-    avatar_id: typeof meta.avatar_id === 'string' && meta.avatar_id.trim() ? meta.avatar_id : 'avatar_1',
+    avatar_id:
+      typeof meta.avatar_id === 'string' && meta.avatar_id.trim()
+        ? meta.avatar_id
+        : 'avatar_1',
+    avatar_frame: '#2563EB',
   };
 
   const { data, error } = await supabase
     .from('profiles')
     .upsert(fallbackProfile, { onConflict: 'id' })
-    .select('id, full_name, email, program, semester, avatar_id, updated_at')
+    .select(PROFILE_COLUMNS)
     .single();
 
   if (error) {
@@ -62,17 +81,26 @@ export async function updateStudentProfile(
   userId: string,
   input: UpdateProfileInput
 ): Promise<StudentProfile> {
+  const payload: Record<string, unknown> = {
+    full_name: input.full_name.trim(),
+    program: input.program.trim(),
+    semester: input.semester,
+    avatar_id: input.avatar_id,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (input.avatar_url !== undefined) {
+    payload.avatar_url = input.avatar_url;
+  }
+  if (input.avatar_frame !== undefined) {
+    payload.avatar_frame = input.avatar_frame;
+  }
+
   const { data, error } = await supabase
     .from('profiles')
-    .update({
-      full_name: input.full_name.trim(),
-      program: input.program.trim(),
-      semester: input.semester,
-      avatar_id: input.avatar_id,
-      updated_at: new Date().toISOString(),
-    })
+    .update(payload)
     .eq('id', userId)
-    .select('id, full_name, email, program, semester, avatar_id, updated_at')
+    .select(PROFILE_COLUMNS)
     .single();
 
   if (error) {
@@ -80,4 +108,31 @@ export async function updateStudentProfile(
   }
 
   return data as StudentProfile;
+}
+
+export async function uploadProfileAvatar(
+  userId: string,
+  localUri: string
+): Promise<string> {
+  const response = await fetch(localUri);
+  const arrayBuffer = await response.arrayBuffer();
+
+  const filePath = `${userId}/avatar.jpg`;
+  const { error } = await supabase.storage
+    .from('avatars')
+    .upload(filePath, arrayBuffer, {
+      contentType: 'image/jpeg',
+      upsert: true,
+    });
+
+  if (error) {
+    throw new Error(
+      error.message.toLowerCase().includes('bucket')
+        ? "Falta ejecutar la migración de foto de perfil (bucket 'avatars') en Supabase."
+        : error.message
+    );
+  }
+
+  const { data } = supabase.storage.from('avatars').getPublicUrl(filePath);
+  return `${data.publicUrl}?t=${Date.now()}`;
 }
