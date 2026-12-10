@@ -24,6 +24,10 @@ Aplicación móvil multiplataforma (**iOS y Android** con **Expo Go**) construid
 - **HU-11 · Clasificar movimientos:** Categorías diferenciadas para ingresos y gastos con ícono/color y filtrado por tipo, buscador y categoría.
 - **HU-12 · Establecer presupuesto:** Definición de monto límite y periodo (`Semanal`, `Quincenal`, `Mensual`) con barra de progreso y alertas visuales cuando el gasto se acerca (`>= 80%`) o supera (`>= 100%`) el límite.
 
+### Sprint 4 — Resumen e Integración (`HU-13` a `HU-14`)
+- **HU-13 · Consultar dinero disponible:** Resumen dinámico de ingresos, gastos y saldo disponible (`ingresos - gastos`) por periodo (`Semana`, `Quincena`, `Mes`, `Todo`) integrado en Finanzas e Inicio.
+- **HU-14 · Consultar estadísticas y reportes:** Pantalla dedicada (`finance-reports.tsx`) con gráfico Donut SVG de gastos por categoría, porcentajes, desglose por periodo y coincidencia exacta con los movimientos registrados.
+
 ---
 
 ## Estructura del Proyecto

@@ -3,6 +3,8 @@ import { useRouter } from 'expo-router';
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  ChevronRight,
+  PieChart,
   Plus,
   Search,
   Wallet,
@@ -22,8 +24,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyAcademicState } from '@/features/academic/components/EmptyAcademicState';
 import { BudgetProgressCard } from '@/features/finance/components/BudgetProgressCard';
+import { PeriodSelector } from '@/features/finance/components/PeriodSelector';
 import { TransactionCard } from '@/features/finance/components/TransactionCard';
 import { useFinance } from '@/features/finance/hooks/useFinance';
+import { useFinanceReports } from '@/features/finance/hooks/useFinanceReports';
 import {
   FinancialTransaction,
   TransactionType,
@@ -60,6 +64,7 @@ export default function FinanceScreen() {
     setSearchQuery,
     refresh,
   } = useFinance();
+  const { period, setPeriod, report } = useFinanceReports('todo');
 
   const openCreateTransaction = useCallback(
     (type: TransactionType) => {
@@ -87,6 +92,11 @@ export default function FinanceScreen() {
     router.push('/(app)/budget-form');
   }, [router]);
 
+  const openReports = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    router.push('/(app)/finance-reports');
+  }, [router]);
+
   const renderItem = useCallback(
     ({ item }: { item: FinancialTransaction }) => (
       <TransactionCard transaction={item} onPress={openEditTransaction} />
@@ -96,8 +106,7 @@ export default function FinanceScreen() {
 
   const keyExtractor = useCallback((item: FinancialTransaction) => item.id, []);
 
-  const balanceColor =
-    summary.availableBalance < 0 ? colors.error : colors.text;
+  const balanceColor = report.balance < 0 ? colors.error : colors.text;
 
   const listHeader = (
     <View style={styles.listHeaderWrap}>
@@ -110,9 +119,11 @@ export default function FinanceScreen() {
         ]}
       >
         <View style={styles.balanceHeader}>
-          <Text style={[styles.balanceLabel, { color: colors.textSecondary }]}>
-            Dinero disponible
-          </Text>
+          <View>
+            <Text style={[styles.balanceLabel, { color: colors.textSecondary }]}>
+              Dinero disponible · {report.periodLabel}
+            </Text>
+          </View>
           <View
             style={[
               styles.walletBadge,
@@ -124,8 +135,10 @@ export default function FinanceScreen() {
         </View>
 
         <Text style={[styles.balanceAmount, { color: balanceColor }]}>
-          {formatCOP(summary.availableBalance)}
+          {formatCOP(report.balance)}
         </Text>
+
+        <PeriodSelector value={period} onChange={setPeriod} />
 
         <View style={styles.totalsRow}>
           <View
@@ -143,7 +156,7 @@ export default function FinanceScreen() {
                 Ingresos
               </Text>
               <Text style={[styles.totalValue, { color: colors.success }]}>
-                {formatCOP(summary.totalIncome)}
+                {formatCOP(report.totalIncome)}
               </Text>
             </View>
           </View>
@@ -163,7 +176,7 @@ export default function FinanceScreen() {
                 Gastos
               </Text>
               <Text style={[styles.totalValue, { color: colors.error }]}>
-                {formatCOP(summary.totalExpenses)}
+                {formatCOP(report.totalExpenses)}
               </Text>
             </View>
           </View>
@@ -223,6 +236,38 @@ export default function FinanceScreen() {
         }
         onPressConfigure={openBudgetModal}
       />
+
+      <Pressable
+        onPress={openReports}
+        accessibilityRole="button"
+        accessibilityLabel="Ver estadísticas y reportes"
+        style={({ pressed }) => [
+          styles.reportsBanner,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            opacity: pressed ? 0.88 : 1,
+          },
+        ]}
+      >
+        <View
+          style={[
+            styles.reportsIconBox,
+            { backgroundColor: colors.accentSoft },
+          ]}
+        >
+          <PieChart size={20} color={colors.primary} />
+        </View>
+        <View style={styles.reportsCopy}>
+          <Text style={[styles.reportsTitle, { color: colors.text }]}>
+            Estadísticas y reportes
+          </Text>
+          <Text style={[styles.reportsSub, { color: colors.textSecondary }]}>
+            Consulta gastos por categoría y periodo
+          </Text>
+        </View>
+        <ChevronRight size={18} color={colors.textMuted} />
+      </Pressable>
 
       <View style={styles.sectionHeader}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
@@ -565,6 +610,33 @@ const styles = StyleSheet.create({
   quickActionSecText: {
     fontSize: 14.5,
     fontWeight: '700',
+  },
+  reportsBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+    padding: SPACING.md,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+  },
+  reportsIconBox: {
+    width: 42,
+    height: 42,
+    borderRadius: RADIUS.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  reportsCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  reportsTitle: {
+    fontSize: 14.5,
+    fontWeight: '700',
+  },
+  reportsSub: {
+    fontSize: 12,
+    fontWeight: '500',
   },
   sectionHeader: {
     flexDirection: 'row',

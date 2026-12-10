@@ -5,8 +5,10 @@ import {
   CalendarClock,
   CheckCircle2,
   GraduationCap,
+  PieChart,
   Plus,
   Sparkles,
+  Wallet,
 } from 'lucide-react-native';
 import React from 'react';
 import {
@@ -24,6 +26,9 @@ import { EmptyAcademicState } from '@/features/academic/components/EmptyAcademic
 import { useAcademicEvents } from '@/features/academic/hooks/useAcademicEvents';
 import { AcademicEvent } from '@/features/academic/types/academic.types';
 import { useAuthStore } from '@/features/auth/store/useAuthStore';
+import { useFinance } from '@/features/finance/hooks/useFinance';
+import { useFinanceReports } from '@/features/finance/hooks/useFinanceReports';
+import { formatCOP } from '@/features/finance/utils/currency-format';
 import { AVATAR_OPTIONS } from '@/features/profile/types';
 import { FeedbackBanner } from '@/shared/components/FeedbackBanner';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
@@ -50,6 +55,8 @@ export default function HomeScreen() {
     refresh,
     toggleComplete,
   } = useAcademicEvents();
+  const { refresh: refreshFinance } = useFinance();
+  const { report: monthFinance } = useFinanceReports('mes');
 
   const rawName =
     profile?.full_name ??
@@ -98,7 +105,10 @@ export default function HomeScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isLoading}
-            onRefresh={refresh}
+            onRefresh={() => {
+              refresh();
+              refreshFinance();
+            }}
             tintColor={colors.primary}
           />
         }
@@ -248,6 +258,69 @@ export default function HomeScreen() {
             </View>
           </View>
         </Animated.View>
+
+        <View
+          style={[
+            styles.financeCard,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
+        >
+          <View style={styles.financeTopRow}>
+            <View style={styles.financeTitleRow}>
+              <View
+                style={[
+                  styles.financeIconBox,
+                  { backgroundColor: colors.accentSoft },
+                ]}
+              >
+                <Wallet size={16} color={colors.primary} />
+              </View>
+              <View>
+                <Text style={[styles.financeEyebrow, { color: colors.primary }]}>
+                  RESUMEN FINANCIERO · ESTE MES
+                </Text>
+                <Text
+                  style={[
+                    styles.financeBalance,
+                    {
+                      color:
+                        monthFinance.balance < 0 ? colors.error : colors.text,
+                    },
+                  ]}
+                >
+                  {formatCOP(monthFinance.balance)}
+                </Text>
+              </View>
+            </View>
+
+            <Pressable
+              onPress={() => router.push('/(app)/finance-reports')}
+              style={[
+                styles.reportChip,
+                {
+                  backgroundColor: colors.accentSoft,
+                  borderColor: colors.border,
+                },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Ver reportes financieros"
+            >
+              <PieChart size={14} color={colors.primary} />
+              <Text style={[styles.reportChipText, { color: colors.primary }]}>
+                Reportes
+              </Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.financeMetaRow}>
+            <Text style={[styles.financeMetaText, { color: colors.success }]}>
+              Ingresos: {formatCOP(monthFinance.totalIncome)}
+            </Text>
+            <Text style={[styles.financeMetaText, { color: colors.error }]}>
+              Gastos: {formatCOP(monthFinance.totalExpenses)}
+            </Text>
+          </View>
+        </View>
 
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
@@ -420,6 +493,64 @@ const styles = StyleSheet.create({
   statLabel: {
     fontSize: 11.5,
     fontWeight: '600',
+  },
+  financeCard: {
+    padding: SPACING.lg,
+    borderRadius: RADIUS.xl,
+    borderWidth: 1,
+    gap: SPACING.md,
+  },
+  financeTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.sm,
+  },
+  financeTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+    flex: 1,
+  },
+  financeIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: RADIUS.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  financeEyebrow: {
+    fontSize: 10.5,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+  },
+  financeBalance: {
+    fontSize: 20,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
+  reportChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: SPACING.md,
+    minHeight: 36,
+    borderRadius: RADIUS.full,
+    borderWidth: 1,
+  },
+  reportChipText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  financeMetaRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  financeMetaText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
   sectionHeader: {
     flexDirection: 'row',
