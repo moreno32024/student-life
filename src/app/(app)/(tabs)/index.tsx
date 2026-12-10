@@ -275,9 +275,12 @@ export default function HomeScreen() {
               >
                 <Wallet size={16} color={colors.primary} />
               </View>
-              <View>
-                <Text style={[styles.financeEyebrow, { color: colors.primary }]}>
-                  RESUMEN FINANCIERO · ESTE MES
+              <View style={styles.financeTextCol}>
+                <Text
+                  style={[styles.financeEyebrow, { color: colors.primary }]}
+                  numberOfLines={1}
+                >
+                  RESUMEN DEL MES
                 </Text>
                 <Text
                   style={[
@@ -287,6 +290,8 @@ export default function HomeScreen() {
                         monthFinance.balance < 0 ? colors.error : colors.text,
                     },
                   ]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
                 >
                   {formatCOP(monthFinance.balance)}
                 </Text>
@@ -360,22 +365,24 @@ export default function HomeScreen() {
         )}
       </ScrollView>
 
-      <Pressable
-        onPress={handleOpenCreate}
-        accessibilityRole="button"
-        accessibilityLabel="Crear nueva actividad académica"
-        style={({ pressed }) => [
-          styles.fab,
-          {
-            backgroundColor: colors.primary,
-            shadowColor: colors.shadowColor,
-            bottom: SPACING.lg,
-            transform: [{ scale: pressed ? 0.94 : 1 }],
-          },
-        ]}
-      >
-        <Plus size={26} color="#FFFFFF" strokeWidth={2.6} />
-      </Pressable>
+      {metrics.urgentUpcomingEvents.length > 0 ? (
+        <Pressable
+          onPress={handleOpenCreate}
+          accessibilityRole="button"
+          accessibilityLabel="Crear nueva actividad académica"
+          style={({ pressed }) => [
+            styles.fab,
+            {
+              backgroundColor: colors.primary,
+              shadowColor: colors.shadowColor,
+              bottom: SPACING.lg,
+              transform: [{ scale: pressed ? 0.94 : 1 }],
+            },
+          ]}
+        >
+          <Plus size={26} color="#FFFFFF" strokeWidth={2.6} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -511,6 +518,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACING.md,
     flex: 1,
+    minWidth: 0,
+  },
+  financeTextCol: {
+    flex: 1,
+    minWidth: 0,
   },
   financeIconBox: {
     width: 40,
@@ -530,6 +542,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   reportChip: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
