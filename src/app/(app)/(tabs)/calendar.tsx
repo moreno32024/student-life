@@ -33,6 +33,7 @@ import {
   parseLocalDateKey,
   toLocalDateKey,
 } from '@/features/academic/utils/date-format';
+import { AnimatedWaveHeader } from '@/shared/components/AnimatedWaveHeader';
 import { FeedbackBanner } from '@/shared/components/FeedbackBanner';
 import { RADIUS, SPACING } from '@/shared/theme/colors';
 import { useThemeStore } from '@/shared/theme/useThemeStore';
@@ -171,6 +172,7 @@ export default function CalendarScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <AnimatedWaveHeader height={116} variant="compact" />
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,

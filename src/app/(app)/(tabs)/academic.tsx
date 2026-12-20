@@ -24,6 +24,7 @@ import {
   EVENT_TYPE_META,
   PRIORITY_META,
 } from '@/features/academic/types/academic.types';
+import { AnimatedWaveHeader } from '@/shared/components/AnimatedWaveHeader';
 import { FeedbackBanner } from '@/shared/components/FeedbackBanner';
 import { RADIUS, SPACING } from '@/shared/theme/colors';
 import { useThemeStore } from '@/shared/theme/useThemeStore';
@@ -100,6 +101,7 @@ export default function AcademicScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <AnimatedWaveHeader height={116} variant="compact" />
       <View
         style={[
           styles.headerWrap,

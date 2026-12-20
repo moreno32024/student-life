@@ -1,6 +1,7 @@
 import { AlertTriangle, ShieldAlert, SlidersHorizontal, Target } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { AnimatedProgressBar } from '@/shared/components/MotionPrimitives';
 import { RADIUS, SPACING } from '@/shared/theme/colors';
 import { useThemeStore } from '@/shared/theme/useThemeStore';
 import { BudgetAlertLevel } from '../hooks/useFinance';
@@ -104,8 +105,6 @@ export function BudgetProgressCard({
           }
         : null;
 
-  const clampedWidth = Math.min(100, Math.max(4, usagePercent));
-
   return (
     <View
       style={[
@@ -151,22 +150,12 @@ export function BudgetProgressCard({
         </Pressable>
       </View>
 
-      <View
-        style={[
-          styles.track,
-          { backgroundColor: colors.surfaceSecondary },
-        ]}
-      >
-        <View
-          style={[
-            styles.fill,
-            {
-              backgroundColor: barColor,
-              width: `${clampedWidth}%`,
-            },
-          ]}
-        />
-      </View>
+      <AnimatedProgressBar
+        progressPercent={usagePercent}
+        trackColor={colors.surfaceSecondary}
+        fillColor={barColor}
+        height={10}
+      />
 
       <View style={styles.metaFooter}>
         <Text style={[styles.metaText, { color: colors.textSecondary }]}>

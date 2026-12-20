@@ -19,7 +19,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AcademicEventCard } from '@/features/academic/components/AcademicEventCard';
 import { EmptyAcademicState } from '@/features/academic/components/EmptyAcademicState';
@@ -30,7 +29,13 @@ import { useFinance } from '@/features/finance/hooks/useFinance';
 import { useFinanceReports } from '@/features/finance/hooks/useFinanceReports';
 import { formatCOP } from '@/features/finance/utils/currency-format';
 import { AvatarDisplay } from '@/features/profile/components/AvatarDisplay';
+import { AnimatedWaveHeader } from '@/shared/components/AnimatedWaveHeader';
 import { FeedbackBanner } from '@/shared/components/FeedbackBanner';
+import {
+  AnimatedProgressBar,
+  PressScale,
+  RevealBlock,
+} from '@/shared/components/MotionPrimitives';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { RADIUS, SPACING } from '@/shared/theme/colors';
 import { useThemeStore } from '@/shared/theme/useThemeStore';
@@ -92,6 +97,7 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <AnimatedWaveHeader height={136} variant="compact" />
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
@@ -149,8 +155,8 @@ export default function HomeScreen() {
 
         {error ? <FeedbackBanner type="error" message={error} /> : null}
 
-        <Animated.View
-          entering={FadeInDown.duration(320)}
+        <RevealBlock
+          delay={40}
           style={[
             styles.heroCard,
             { backgroundColor: colors.surface, borderColor: colors.border },
@@ -181,22 +187,12 @@ export default function HomeScreen() {
                 : 'Todo al día en tu agenda universitaria'}
           </Text>
 
-          <View
-            style={[
-              styles.progressTrack,
-              { backgroundColor: colors.surfaceSecondary },
-            ]}
-          >
-            <View
-              style={[
-                styles.progressFill,
-                {
-                  backgroundColor: colors.primary,
-                  width: `${Math.max(4, todayProgress)}%`,
-                },
-              ]}
-            />
-          </View>
+          <AnimatedProgressBar
+            progressPercent={todayProgress}
+            trackColor={colors.surfaceSecondary}
+            fillColor={colors.primary}
+            height={10}
+          />
 
           <View style={styles.statsRow}>
             <View
@@ -253,9 +249,10 @@ export default function HomeScreen() {
               </Text>
             </View>
           </View>
-        </Animated.View>
+        </RevealBlock>
 
-        <View
+        <RevealBlock
+          delay={100}
           style={[
             styles.financeCard,
             { backgroundColor: colors.surface, borderColor: colors.border },
@@ -294,8 +291,9 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <Pressable
+            <PressScale
               onPress={() => router.push('/(app)/finance-reports')}
+              haptic
               style={[
                 styles.reportChip,
                 {
@@ -310,7 +308,7 @@ export default function HomeScreen() {
               <Text style={[styles.reportChipText, { color: colors.primary }]}>
                 Reportes
               </Text>
-            </Pressable>
+            </PressScale>
           </View>
 
           <View style={styles.financeMetaRow}>
@@ -321,7 +319,7 @@ export default function HomeScreen() {
               Gastos: {formatCOP(monthFinance.totalExpenses)}
             </Text>
           </View>
-        </View>
+        </RevealBlock>
 
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
@@ -362,22 +360,22 @@ export default function HomeScreen() {
       </ScrollView>
 
       {metrics.urgentUpcomingEvents.length > 0 ? (
-        <Pressable
+        <PressScale
           onPress={handleOpenCreate}
+          scaleTo={0.93}
           accessibilityRole="button"
           accessibilityLabel="Crear nueva actividad académica"
-          style={({ pressed }) => [
+          style={[
             styles.fab,
             {
               backgroundColor: colors.primary,
               shadowColor: colors.shadowColor,
               bottom: SPACING.lg,
-              transform: [{ scale: pressed ? 0.94 : 1 }],
             },
           ]}
         >
           <Plus size={26} color="#FFFFFF" strokeWidth={2.6} />
-        </Pressable>
+        </PressScale>
       ) : null}
     </View>
   );

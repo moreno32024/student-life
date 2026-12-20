@@ -32,8 +32,10 @@ import {
 import { AvatarDisplay } from '@/features/profile/components/AvatarDisplay';
 import { ProfilePhotoEditorModal } from '@/features/profile/components/ProfilePhotoEditorModal';
 import { AVATAR_OPTIONS } from '@/features/profile/types';
+import { AnimatedWaveHeader } from '@/shared/components/AnimatedWaveHeader';
 import { FeedbackBanner } from '@/shared/components/FeedbackBanner';
 import { FormField } from '@/shared/components/FormField';
+import { RevealBlock } from '@/shared/components/MotionPrimitives';
 import { PrimaryButton } from '@/shared/components/PrimaryButton';
 import { SemesterPicker } from '@/shared/components/SemesterPicker';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
@@ -156,6 +158,7 @@ export default function ProfileHubScreen() {
       style={[styles.flex, { backgroundColor: colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
+      <AnimatedWaveHeader height={132} variant="compact" />
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
@@ -203,8 +206,8 @@ export default function ProfileHubScreen() {
           <FeedbackBanner type={banner.type} message={banner.message} />
         )}
 
-        <Animated.View
-          entering={FadeInDown.duration(340)}
+        <RevealBlock
+          delay={40}
           style={[
             styles.heroCard,
             { backgroundColor: colors.surface, borderColor: colors.border },
@@ -312,7 +315,7 @@ export default function ProfileHubScreen() {
               </View>
             </View>
           )}
-        </Animated.View>
+        </RevealBlock>
 
         {isEditing && (
           <Animated.View

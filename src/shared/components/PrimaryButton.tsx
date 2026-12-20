@@ -9,9 +9,11 @@ import {
 } from 'react-native';
 import Animated, {
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
-  withSpring,
+  withTiming,
 } from 'react-native-reanimated';
+import { EASE_OUT } from '@/shared/components/MotionPrimitives';
 import { RADIUS, SPACING } from '@/shared/theme/colors';
 import { useThemeStore } from '@/shared/theme/useThemeStore';
 
@@ -35,10 +37,11 @@ export function PrimaryButton({
   icon,
 }: PrimaryButtonProps) {
   const colors = useThemeStore((s) => s.colors);
+  const reduced = useReducedMotion();
   const scale = useSharedValue(1);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+    transform: [{ scale: reduced ? 1 : scale.get() }],
   }));
 
   const isDisabled = disabled || loading;
@@ -65,12 +68,13 @@ export function PrimaryButton({
         : '#FFFFFF';
 
   const handlePressIn = () => {
-    if (isDisabled) return;
-    scale.value = withSpring(0.97, { damping: 18, stiffness: 300 });
+    if (isDisabled || reduced) return;
+    scale.set(withTiming(0.97, { duration: 110, easing: EASE_OUT }));
   };
 
   const handlePressOut = () => {
-    scale.value = withSpring(1, { damping: 16, stiffness: 260 });
+    if (reduced) return;
+    scale.set(withTiming(1, { duration: 140, easing: EASE_OUT }));
   };
 
   const handlePress = () => {

@@ -8,7 +8,7 @@ import {
   TextInputProps,
   View,
 } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { RADIUS, SPACING } from '@/shared/theme/colors';
 import { useThemeStore } from '@/shared/theme/useThemeStore';
 
@@ -29,6 +29,7 @@ export function FormField({
   ...inputProps
 }: FormFieldProps) {
   const colors = useThemeStore((s) => s.colors);
+  const reduced = useReducedMotion();
   const [focused, setFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -86,7 +87,7 @@ export function FormField({
       </View>
       {error ? (
         <Animated.Text
-          entering={FadeInDown.duration(180)}
+          entering={reduced ? undefined : FadeInDown.duration(180)}
           style={[styles.errorText, { color: colors.error }]}
         >
           {error}
